@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PASSKEY // Generador de Contraseñas
 
-## Getting Started
+Generador de contraseñas seguro con estética Matrix + sistema bancario. Minimalista, rápido y 100% client-side.
 
-First, run the development server:
+## Stack
+
+| Tecnología | Versión | Uso |
+|---|---|---|
+| **Next.js** | 16 (App Router) | Framework principal |
+| **React** | 19 | UI |
+| **Tailwind CSS** | v4 | Estilos utilitarios |
+| **shadcn/ui** | latest | Componentes (Slider, Checkbox, Card, etc.) |
+| **base-ui** | (vía shadcn) | Primitivos accesibles |
+| **JetBrains Mono** | (vía next/font) | Tipografía monoespaciada |
+| **lucide-react** | latest | Iconos (Copy, Check, RefreshCw) |
+| **TypeScript** | 5 | Tipado estático |
+
+No se requieren dependencias adicionales. La aleatoriedad criptográfica usa `crypto.getRandomValues()` nativa del navegador/Node.js. La copia al portapapeles usa `navigator.clipboard.writeText()` nativa.
+
+## Funciones
+
+- **Slider de longitud** — Ajusta de 4 a 64 caracteres (default 16). La contraseña se regenera automáticamente al mover el control.
+- **Selección de conjuntos de caracteres:**
+  - `a–z` — Letras minúsculas
+  - `A–Z` — Letras mayúsculas
+  - `0–9` — Dígitos numéricos
+  - `!@#` — Símbolos especiales
+- **Regeneración automática** — La contraseña se actualiza en tiempo real al cambiar cualquier control.
+- **Botón Refrescar** — Genera una nueva contraseña sin cambiar los parámetros actuales.
+- **Botón Copiar** — Copia la contraseña al portapapeles; muestra ✓ de confirmación por 1.5s.
+- **Indicador de fortaleza** — Barra de 3 niveles (WEAK / MEDIUM / STRONG) basada en longitud y variedad de caracteres.
+
+## Instalación y desarrollo
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+# Instalar dependencias
+pnpm install
+
+# Servidor de desarrollo
 pnpm dev
-# or
-bun dev
+
+# Build de producción
+pnpm build
+pnpm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abrir [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Diseño
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Paleta **Matrix / Banking**: fondo negro (`#020c04`), verde Matrix (`#00ff9c`), tipografía JetBrains Mono. Fondo con grid y scanlines tenues para el efecto visual característico.
 
-## Learn More
+## Notas importantes
 
-To learn more about Next.js, take a look at the following resources:
+### Seguridad
+- **Generación 100% client-side**: ningún dato se envía a ningún servidor.
+- **`crypto.getRandomValues()`**: se usa la API criptográfica del navegador para garantizar aleatoriedad de calidad criptográfica. No se usa `Math.random()`.
+- **Fisher-Yates con RNG criptográfico**: el shuffle también usa valores criptográficos para evitar sesgos.
+- **Sin persistencia**: las contraseñas no se guardan en `localStorage`, `sessionStorage` ni cookies.
+- **Sin telemetría**: no hay analytics, tracking ni reportes externos.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Requisito para Copiar al portapapeles
+`navigator.clipboard.writeText()` requiere un contexto seguro: **HTTPS** o **localhost**. En HTTP sobre dominio externo, el botón de copiar no funcionará.
